@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VIP Predictor Dashboard</title>
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Segoe UI,sans-serif;
+}
+
+body{
+background:#050816;
+color:#fff;
+padding:15px;
+}
+
+.container{
+max-width:1200px;
+margin:auto;
+}
+
+.card{
+background:rgba(10,15,35,.9);
+border:1px solid rgba(255,255,255,.08);
+border-radius:24px;
+padding:20px;
+margin-bottom:18px;
+box-shadow:0 0 25px rgba(128,0,255,.15);
+}
+
+.header{
+display:flex;
+justify-content:space-between;
+align-items:center;
+margin-bottom:20px;
+}
+
+.logo{
+font-size:42px;
+font-weight:800;
+}
+
+.logo span{
+color:#7b5cff;
+}
+
+.reset{
+padding:14px 25px;
+background:#180d16;
+border:1px solid #ff4b6e;
+border-radius:16px;
+color:#ff5f7e;
+cursor:pointer;
+}
+
+.hero{
+display:grid;
+grid-template-columns:1fr 350px;
+gap:20px;
+}
+
+.mainbox{
+display:flex;
+justify-content:space-between;
+align-items:center;
+gap:20px;
+}
+
+.circle{
+width:260px;
+height:260px;
+border-radius:50%;
+border:4px solid #cb6cff;
+display:flex;
+flex-direction:column;
+justify-content:center;
+align-items:center;
+box-shadow:0 0 40px #b64dff;
+}
+
+.circle h1{
+font-size:70px;
+color:#d567ff;
+}
+
+.side{
+display:flex;
+flex-direction:column;
+gap:15px;
+}
+
+.side button{
+height:100px;
+border:none;
+border-radius:20px;
+font-size:22px;
+font-weight:700;
+color:#fff;
+cursor:pointer;
+}
+
+.predict{
+background:linear-gradient(135deg,#8f3dff,#df66ff);
+}
+
+.analyze{
+background:linear-gradient(135deg,#0080ff,#1ec9ff);
+}
+
+.stats{
+display:grid;
+grid-template-columns:repeat(4,1fr);
+gap:15px;
+margin-top:15px;
+}
+
+.stat{
+padding:20px;
+border-radius:20px;
+background:#0b1124;
+text-align:center;
+}
+
+.stat h2{
+font-size:40px;
+margin-top:10px;
+}
+
+input{
+width:100%;
+padding:15px;
+background:#07101f;
+border:1px solid #223;
+border-radius:12px;
+color:#fff;
+margin-top:12px;
+}
+
+.history{
+width:100%;
+border-collapse:collapse;
+}
+
+.history th,
+.history td{
+padding:14px;
+border-bottom:1px solid rgba(255,255,255,.08);
+text-align:center;
+}
+
+.big{color:#d567ff;}
+.small{color:#4da6ff;}
+.win{color:#00ff88;}
+.loss{color:#ff4d6d;}
+
+@media(max-width:900px){
+.hero{
+grid-template-columns:1fr;
+}
+.mainbox{
+flex-direction:column;
+}
+.stats{
+grid-template-columns:repeat(2,1fr);
+}
+.circle{
+width:220px;
+height:220px;
+}
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="header">
+<div class="logo">VIP PREDICTOR <span>2.0</span></div>
+<button class="reset" onclick="resetData()">RESET</button>
+</div>
+
+<div class="card hero">
+
+<div class="mainbox">
+
+<div>
+<h3>CURRENT PERIOD</h3>
+
+<input
+type="text"
+id="period"
+placeholder="Enter Period Number">
+
+<br>
+
+<div style="color:#00ff88;">
+● MANUAL PERIOD ENTRY
+</div>
+</div>
+
+<div class="circle">
+<p>PREDICTION</p>
+<h1 id="number">7</h1>
+<div id="size">BIG</div>
+</div>
+
+</div>
+
+<div class="side">
+<button class="predict" onclick="generatePrediction()">GET PREDICTION</button>
+<button class="analyze">ANALYZE TREND</button>
+</div>
+
+</div>
+
+<div class="card">
+<h2>ENTER RESULT</h2>
+
+<input
+type="number"
+min="0"
+max="9"
+id="actual"
+placeholder="Enter Number 0-9">
+
+<br><br>
+
+<button
+class="predict"
+style="width:100%;height:70px;"
+onclick="checkResult()">
+CHECK RESULT
+</button>
+
+</div>
+
+<div class="stats">
+
+<div class="stat">
+WINS
+<h2 id="wins">0</h2>
+</div>
+
+<div class="stat">
+LOSSES
+<h2 id="losses">0</h2>
+</div>
+
+<div class="stat">
+WIN RATE
+<h2 id="rate">0%</h2>
+</div>
+
+<div class="stat">
+TOTAL
+<h2 id="total">0</h2>
+</div>
+
+</div>
+
+<div class="card">
+
+<h2>Prediction History</h2>
+
+<table class="history">
+<thead>
+<tr>
+<th>Period</th>
+<th>Prediction</th>
+<th>Number</th>
+<th>Result</th>
+</tr>
+</thead>
+
+<tbody id="historyBody">
+</tbody>
+
+</table>
+
+</div>
+
+</div>
+
+<script>
+
+let wins=0;
+let losses=0;
+let predictedNumber=7;
+
+function generatePrediction(){
+
+predictedNumber=Math.floor(Math.random()*10);
+
+document.getElementById("number").innerText=predictedNumber;
+
+document.getElementById("size").innerText=
+predictedNumber>=5 ? "BIG" : "SMALL";
+}
+
+function checkResult(){
+
+let currentPeriod =
+document.getElementById("period").value;
+
+if(currentPeriod.trim()==""){
+alert("Please Enter Period Number");
+return;
+}
+
+let actual=parseInt(
+document.getElementById("actual").value
+);
+
+if(isNaN(actual)){
+alert("Please Enter Result Number");
+return;
+}
+
+let prediction=
+predictedNumber>=5 ? "BIG" : "SMALL";
+
+let actualSize=
+actual>=5 ? "BIG" : "SMALL";
+
+let result;
+
+if(prediction===actualSize){
+wins++;
+result="WIN";
+}else{
+losses++;
+result="LOSS";
+}
+
+let row=`
+<tr>
+<td>${currentPeriod}</td>
+<td>${prediction}</td>
+<td>${actual}</td>
+<td class="${result==='WIN'?'win':'loss'}">${result}</td>
+</tr>
+`;
+
+document.getElementById("historyBody")
+.insertAdjacentHTML("afterbegin",row);
+
+document.getElementById("actual").value="";
+
+updateStats();
+}
+
+function updateStats(){
+
+let total=wins+losses;
+
+document.getElementById("wins").innerText=wins;
+document.getElementById("losses").innerText=losses;
+document.getElementById("total").innerText=total;
+
+let rate=total
+? Math.round((wins/total)*100)
+: 0;
+
+document.getElementById("rate").innerText=
+rate+"%";
+}
+
+function resetData(){
+
+wins=0;
+losses=0;
+
+document.getElementById("historyBody").innerHTML="";
+
+updateStats();
+}
+
+updateStats();
+
+</script>
+
+</body>
+</html>
